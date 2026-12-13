@@ -523,18 +523,35 @@ class ProjectionService : Service() {
         val candidates = connectivity.allNetworks.mapNotNull { network ->
             if (connectivity.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) != true) return@mapNotNull null
             val properties = connectivity.getLinkProperties(network) ?: return@mapNotNull null
-            val gateway = if (model.usesThinkerRide) null else {
-                properties.routes.firstNotNullOfOrNull { candidate ->
+            val local = properties.linkAddresses.firstNotNullOfOrNull { it.address as? Inet4Address } ?: return@mapNotNull null
+            var gateway: Inet4Address? = null
+            if (!model.usesThinkerRide) {
+                gateway = properties.routes.firstNotNullOfOrNull { candidate ->
                     val ip = candidate.gateway as? Inet4Address
-                    ip?.takeIf { candidate.isDefaultRoute && (address == null || ip.hostAddress == address) }
-                } ?: return@mapNotNull null
+                    ip?.takeIf {
+                        !ip.isAnyLocalAddress &&
+                            (candidate.isDefaultRoute || model == InstrumentModel.SYM_HUSKY_150) &&
+                            (address == null || ip.hostAddress == address)
+                    }
+                }
+                if (gateway == null && model == InstrumentModel.SYM_HUSKY_150 && address != null) {
+                    val wifi = applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
+                    val ssid = runCatching { wifi.connectionInfo.ssid }.getOrNull()?.removeSurrounding("\"")
+                    if (local.hostAddress?.startsWith("192.168.49.") == true || model.matches(ssid)) {
+                        gateway = runCatching { java.net.InetAddress.getByName(address) as Inet4Address }.getOrNull()
+                    }
+                }
+                if (gateway == null) {
+                    val found = properties.routes.mapNotNull { (it.gateway as? Inet4Address)?.hostAddress }.distinct().joinToString(",")
+                    record("AP 候选网络 ${properties.interfaceName} 本机=${local.hostAddress} 网关=[$found] 未匹配 $address")
+                    return@mapNotNull null
+                }
             }
             if (model.usesNamedAp) {
                 val wifi = applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
                 val ssid = runCatching { wifi.connectionInfo.ssid }.getOrNull()?.removeSurrounding("\"")
                 if (!model.matches(ssid)) return@mapNotNull null
             }
-            val local = properties.linkAddresses.firstNotNullOfOrNull { it.address as? Inet4Address } ?: return@mapNotNull null
             P2pController.Route(null, properties.interfaceName.orEmpty(), local, gateway, network)
         }
         val target = if (model.usesThinkerRide) {
