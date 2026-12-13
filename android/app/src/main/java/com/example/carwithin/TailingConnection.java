@@ -368,7 +368,8 @@ final class TailingConnection implements AutoCloseable {
                 sendControl(socket, command + 1, request.id(), null);
                 continue;
             }
-            boolean startsKeepalive = profile.cfmoto800Mtx() && (command==0x10000 || command==0x20000)
+            boolean startsKeepalive = (profile.cfmoto800Mtx() || profile.symHusky150()) && (command==0x10000 || command==0x20000)
+                || profile.symHusky150() && (command==0x70000000 || command==0x10030)
                 || (profile.qj600Rs() || profile.travel23()) && (command==0x10430 || command==0x10450);
             if (startsKeepalive && !keepaliveStarted) {
                 keepaliveStarted = true;
