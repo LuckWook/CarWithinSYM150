@@ -526,7 +526,7 @@ final class TailingConnection implements AutoCloseable {
                     listener.log("EasyConn 10922 其他命令 0x" + Integer.toHexString(command) + " (" + request.payload().length + "B)");
                     int high=command & 0xff000000;
                     if ((!profile.hondaTft() && !profile.easyConnBle() && !profile.cfmoto800Mtx() && !profile.qj600Rs() &&
-                        !profile.travel23() && profile.transport()!=StreamProfile.Transport.NS150GX_TCP) ||
+                        !profile.travel23() && !profile.symHusky150() && profile.transport()!=StreamProfile.Transport.NS150GX_TCP) ||
                         (command & 1)!=0 || high==0x80000000 || high==0x60000000 ||
                         command==0x40010 || command==0x30020 || command==0x30030 ||
                         command==0x30040 || command==0x102b0) continue;
