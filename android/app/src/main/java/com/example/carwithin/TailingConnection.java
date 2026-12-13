@@ -477,6 +477,7 @@ final class TailingConnection implements AutoCloseable {
                     rsa.init(Cipher.ENCRYPT_MODE,keys.getPrivate());
                     byte[] signed = rsa.doFinal(identity.getBytes(StandardCharsets.UTF_8));
                     if (profile.zontes150D()) signedIdentity = signed;
+                    listener.log("EasyConn 0x10010: pxc=" + info.optString("pxcVersion") + " fn=" + info.optInt("supportFunction") + " hu=" + info.optString("HUName"));
                     boolean easyRideLike = profile.hondaTft() || profile.easyConnBle();
                     JSONObject replyObj=new JSONObject().put("pxcVersion","1.0.2").put("phoneUUID",phoneId)
                         .put("phoneBrand",Build.BRAND).put("phoneModel",Build.MODEL).put("phoneOs","Android")
@@ -485,7 +486,7 @@ final class TailingConnection implements AutoCloseable {
                         .put("pubkey",Base64.encodeToString(keys.getPublic().getEncoded(),Base64.NO_WRAP))
                         .put("encryptedHUID",Base64.encodeToString(signed,Base64.NO_WRAP))
                         .put("bluetoothName","CarWithin").put("supportH264IFrame",true)
-                        .put("supportFunction",profile.cfmoto800Mtx()?128:(easyRideLike?info.optInt("supportFunction"):0))
+                        .put("supportFunction",profile.cfmoto800Mtx()?128:((easyRideLike||profile.symHusky150())?info.optInt("supportFunction"):0))
                         .put("appVersionFingerPrint",easyRideLike?"1.0.0":"carwithin");
                     if (profile.easyConnBle()) replyObj.put("supportFunctionEx",0);
                     if (profile.cfmoto800Mtx()) replyObj.put("supportSyncCorrectTime",false);
@@ -533,6 +534,9 @@ final class TailingConnection implements AutoCloseable {
                 }
             }
             sendControl(socket,command+1,request.id(),response);
+            if (profile.symHusky150() && command != 0x70000000 && command != 0x10000) {
+                listener.log("EasyConn 10922 已回复 0x" + Integer.toHexString(command + 1));
+            }
         }
     }
 
