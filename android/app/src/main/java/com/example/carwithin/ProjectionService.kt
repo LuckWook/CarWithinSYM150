@@ -523,7 +523,9 @@ class ProjectionService : Service() {
         val candidates = connectivity.allNetworks.mapNotNull { network ->
             if (connectivity.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) != true) return@mapNotNull null
             val properties = connectivity.getLinkProperties(network) ?: return@mapNotNull null
+            if (model == InstrumentModel.SYM_HUSKY_150 && properties.interfaceName?.startsWith("p2p", ignoreCase = true) == true) return@mapNotNull null
             val local = properties.linkAddresses.firstNotNullOfOrNull { it.address as? Inet4Address } ?: return@mapNotNull null
+            if (model == InstrumentModel.SYM_HUSKY_150 && local.hostAddress == address) return@mapNotNull null
             var gateway: Inet4Address? = null
             if (!model.usesThinkerRide) {
                 gateway = properties.routes.firstNotNullOfOrNull { candidate ->
@@ -569,6 +571,7 @@ class ProjectionService : Service() {
         }
         apRoute = true
         route = target
+        record("AP 已连接：${target.iface()} 本机=${target.local().hostAddress} 网关=${target.remote()?.hostAddress}")
         mutableState.update { it.copy(connected = true, connection = "已连接仪表热点 · AP") }
         if (autoOutput) startOutput(false)
     }
