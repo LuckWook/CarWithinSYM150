@@ -456,7 +456,7 @@ final class TailingConnection implements AutoCloseable {
                 }
                 case 0x10450 -> {
                     if (!profile.hondaWake() && !profile.hondaTft() && !profile.rc401() && !profile.easyConnBle() && !profile.cfmoto800Mtx()
-                        && !profile.zontes150D() && !profile.nwt150Pro2025()) continue;
+                        && !profile.zontes150D() && !profile.nwt150Pro2025() && !profile.symHusky150()) continue;
                     listener.log("EasyConn 10922 收到时间同步 0x10450");
                     long now=System.currentTimeMillis();
                     TimeZone zone=TimeZone.getDefault();

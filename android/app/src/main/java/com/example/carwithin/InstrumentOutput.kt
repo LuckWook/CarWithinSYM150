@@ -67,7 +67,9 @@ internal enum class InstrumentModel(val title: String, val profile: StreamProfil
     ZONGSHEN_RT250("赛科龙 RT250 6.75 寸（实验）", StreamProfile(1024,528,24,4194304,0,
         StreamProfile.Scale.STRETCH, StreamProfile.Codec.H264,80,StreamProfile.Transport.RT150E_TCP)),
     ZONGSHEN_RC401("赛科龙 RC401 6.75 寸（热点接收·实验）",
-        StreamProfile.easyConn(784,512,24,6000000,StreamProfile.Transport.RC401_TCP));
+        StreamProfile.easyConn(784,512,24,6000000,StreamProfile.Transport.RC401_TCP)),
+    SYM_HUSKY_150("三阳150",
+        StreamProfile.easyConn(800, 352, 20, 1500000, StreamProfile.Transport.SYM_HUSKY_150_TCP));
 
     val isInstrument get() = profile != null
     val isShouqu get() = this == SHOUQU_43 || this == SHOUQU_FIVE || this == SHOUQU_FIVE_JPEG || this == SHOUQU_62
@@ -79,7 +81,7 @@ internal enum class InstrumentModel(val title: String, val profile: StreamProfil
         StreamProfile.Transport.YUNMO_TCP -> "192.168.4.1"
         StreamProfile.Transport.KOVE_450RR_TCP, StreamProfile.Transport.KOVE_800X_EY_TCP,
         StreamProfile.Transport.ZONTES_150D_TCP -> "192.168.13.1"
-        StreamProfile.Transport.NWT150_PRO_2025_TCP -> "192.168.49.1"
+        StreamProfile.Transport.NWT150_PRO_2025_TCP, StreamProfile.Transport.SYM_HUSKY_150_TCP -> "192.168.49.1"
         else -> null
     }
 
@@ -108,6 +110,7 @@ internal enum class InstrumentModel(val title: String, val profile: StreamProfil
         BENELLI_TRK, BENELLI_552X_2024, VOGE_DS800X, VOGE_SR150C, ZONTES_150D, ZONTES_368E, ZONTES_368G, ZONTES_703RR, QJ_SRT550, KOVE_450RR_HP, KOVE_450RR_MAN_ISLAND_1, KOVE_450R_2024 -> false
         ZXMOTO_820R -> name?.matches(Regex("(?i)(?:iteAP|ZXMOTO-[A-Za-z0-9-]+)")) == true
         HAOJUE_UFR150_VVL, QJ_SAI_600_RS, KOVE_800X_TRAVEL_2023 -> false
+        SYM_HUSKY_150 -> name?.startsWith("EASYCONN", ignoreCase = true) == true
         BROWSER, WUYANG_NWT150_PRO_2025 -> false
         else -> DeviceCatalog.ninebotCandidate(name)
     }
