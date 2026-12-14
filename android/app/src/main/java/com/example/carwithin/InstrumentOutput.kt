@@ -290,7 +290,7 @@ internal class VideoPreview {
             val boxW = maxOf(timeW, subW) + padX * 2
             val boxH = timeH + gap + subH + padY * 2
             val right = left + usableWidth - 10f
-            val boxTop = top + 8f
+            val boxTop = top + 120f
             clockRect.set(right - boxW, boxTop, right, boxTop + boxH)
 
             cardPaint.style = Paint.Style.FILL
