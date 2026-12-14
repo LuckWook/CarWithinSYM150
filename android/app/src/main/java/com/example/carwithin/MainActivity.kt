@@ -685,7 +685,7 @@ class MainActivity : ComponentActivity() {
                                                     navigationPreferences.edit().putBoolean("full_amap", enabled).apply()
                                                 })
                                             })
-                                            if ((fullAmapEnabled || state.model == InstrumentModel.CFMOTO_800MTX) &&
+                                            if ((fullAmapEnabled || state.model == InstrumentModel.CFMOTO_800MTX || state.model == InstrumentModel.SYM_HUSKY_150) &&
                                                 state.model != InstrumentModel.BROWSER) {
                                                 Rule()
                                                 var resolutionExpanded by remember { mutableStateOf(false) }
