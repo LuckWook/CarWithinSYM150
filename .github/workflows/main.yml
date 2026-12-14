@@ -1,9 +1,12 @@
-name: Build CarWithin Android APK (SYM 150)
+name: Build & Release CarWithin APK (SYM 150)
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -30,8 +33,25 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Prepare Release APK
+        run: |
+          cp android/app/build/outputs/apk/debug/*.apk CarWithin-SYM150-latest.apk
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: CarWithin-SYM150-Debug-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: CarWithin-SYM150-latest.apk
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 三阳哈士奇 150 专用版（最新构建）
+          make_latest: true
+          body: |
+            ### 2022 三阳哈士奇 150（SYM Husky 150）专用版
+            - 手机系统 WLAN 连接车机热点 `EASYCONN_5G-1850F2`（密码 `12345678`）
+            - 打开 CarWithin →「当前输出」选 **`三阳150`** → 点 **`使用当前 Wi-Fi 热点（AP）`**
+            - 回首页点 **「启动本机 CarLife」**，在车机与手机上完成互联即可
+          files: CarWithin-SYM150-latest.apk
