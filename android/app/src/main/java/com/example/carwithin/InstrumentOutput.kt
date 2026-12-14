@@ -189,14 +189,19 @@ internal class VideoPreview {
 
     fun source(profile: StreamProfile, displayArea: OutputDisplayArea): MirrorSession.FrameSource = object : MirrorSession.FrameSource {
         private var drawn = -1L
+        private var drawnMinute = -1L
         private var fresh = false
         private var updates = 0L
         private val area = RectF()
         private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val clockRect = RectF()
+        private val clockFormat = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
 
         override fun draw(canvas: Canvas, paint: Paint, frame: Int): Boolean = synchronized(this@VideoPreview) {
             val picture = bitmap ?: return@synchronized false
-            if (drawn != serial) {
+            val currentMinute = System.currentTimeMillis() / 60_000L
+            val clockTicked = profile.symHusky150() && drawnMinute != currentMinute
+            if (drawn != serial || clockTicked) {
                 val displayArea = displayArea.bounded(canvas.width, canvas.height)
                 val usableWidth = canvas.width - displayArea.left - displayArea.right
                 val usableHeight = canvas.height - displayArea.top - displayArea.bottom
@@ -211,16 +216,52 @@ internal class VideoPreview {
                     drawBatteryCard(canvas, cardPaint, it, displayArea.left.toFloat(), displayArea.top.toFloat(),
                         usableWidth.toFloat(), usableHeight.toFloat())
                 }
+                if (profile.symHusky150()) {
+                    drawClockOverlay(canvas, displayArea.left.toFloat(), displayArea.top.toFloat(), usableWidth.toFloat())
+                }
                 canvas.restore()
                 drawn = serial
+                drawnMinute = currentMinute
                 fresh = true
                 updates++
             }
             true
         }
 
+        private fun drawClockOverlay(canvas: Canvas, left: Float, top: Float, usableWidth: Float) {
+            val text = clockFormat.format(java.util.Date())
+            cardPaint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            cardPaint.textSize = 38f
+            val textWidth = cardPaint.measureText(text)
+            val fm = cardPaint.fontMetrics
+            val padX = 18f
+            val padY = 10f
+            val boxW = textWidth + padX * 2
+            val boxH = (fm.descent - fm.ascent) + padY * 2
+            val right = left + usableWidth - 14f
+            val boxTop = top + 10f
+            clockRect.set(right - boxW, boxTop, right, boxTop + boxH)
+
+            cardPaint.style = Paint.Style.FILL
+            cardPaint.color = Color.argb(210, 18, 22, 28)
+            canvas.drawRoundRect(clockRect, 14f, 14f, cardPaint)
+
+            cardPaint.style = Paint.Style.STROKE
+            cardPaint.strokeWidth = 1.5f
+            cardPaint.color = Color.argb(85, 255, 255, 255)
+            canvas.drawRoundRect(clockRect, 14f, 14f, cardPaint)
+
+            cardPaint.style = Paint.Style.FILL
+            cardPaint.color = Color.WHITE
+            cardPaint.textAlign = Paint.Align.CENTER
+            val baseline = clockRect.centerY() - (fm.ascent + fm.descent) / 2f
+            canvas.drawText(text, clockRect.centerX(), baseline, cardPaint)
+            cardPaint.textAlign = Paint.Align.LEFT
+        }
+
         override fun hasFreshFrame(): Boolean = synchronized(this@VideoPreview) {
-            bitmap != null && (drawn != serial || fresh)
+            val clockTicked = profile.symHusky150() && drawnMinute != (System.currentTimeMillis() / 60_000L)
+            bitmap != null && (drawn != serial || fresh || clockTicked)
         }
         override fun freshFrame() = fresh
         override fun observeFrames(listener: Runnable?): Boolean = synchronized(this@VideoPreview) {
